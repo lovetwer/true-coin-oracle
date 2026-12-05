@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software" data-motion="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="page-type" content="software" />
+  <meta name="site-kind" content="software" />
+  <title>真·铜钱摇卦 · 三钱问一事，六掷见其象</title>
+  <meta name="description" content="三枚铜钱，六次落定，成六十四卦。以实时 3D 铜钱与东方夜色，重做一次古老的问卦仪式。" />
+  <meta name="theme-color" content="#070504" />
+  <meta property="og:title" content="真·铜钱摇卦" />
+  <meta property="og:description" content="三钱问一事，六掷见其象。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="真·铜钱摇卦" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://lovetwer.github.io/true-coin-oracle/" />
+  <meta property="og:image" content="https://lovetwer.github.io/true-coin-oracle/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://lovetwer.github.io/true-coin-oracle/" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/MaShanZheng-subset.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    document.documentElement.classList.add('is-booting');
+    setTimeout(function () { document.documentElement.classList.add('is-fallback'); }, 4200);
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#castBtn">跳到摇卦</a>
+
+  <div class="app" id="app" data-state="ready">
+    <div class="canvas-wrap" aria-hidden="true">
+      <canvas id="world"></canvas>
+    </div>
+    <div class="atmosphere" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="frame" aria-hidden="true">
+      <i class="frame-corner tl"></i><i class="frame-corner tr"></i>
+      <i class="frame-corner bl"></i><i class="frame-corner br"></i>
+    </div>
+
+    <header class="masthead">
+      <div class="brand m-enter">
+        <span class="brand-seal" aria-hidden="true">真</span>
+        <span class="brand-words">
+          <b>铜钱摇卦</b>
+          <em>THE COIN ORACLE</em>
+        </span>
+      </div>
+      <div class="mast-tools m-enter">
+        <span class="mast-rule" aria-hidden="true"></span>
+        <button class="util" id="methodBtn" type="button">起卦法</button>
+        <button class="util util-sound" id="soundBtn" type="button" aria-pressed="true" aria-label="关闭声音" title="声音开关">
+          <span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="sound-text" id="soundText">声</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="rail m-enter" aria-label="起卦说明">
+        <p class="eyebrow"><span>01</span>古法六爻 · 三钱起卦</p>
+        <h1 class="intro-title">
+          <span class="line-mask"><span>三钱问一事，</span></span>
+          <span class="line-mask"><span>六掷见其象。</span></span>
+        </h1>
+        <p class="intro-copy">净手，静心。把问题放在心里，<br />看三枚铜钱落成六道爻。</p>
+
+        <div class="ask">
+          <label class="ask-label" for="question">所问之事 <em>OPTIONAL</em></label>
+          <div class="ask-field">
+            <input id="question" type="text" maxlength="48" placeholder="默念于心，或写在这里" autocomplete="off" spellcheck="false" />
+            <span class="ask-line" aria-hidden="true"></span>
+          </div>
+          <p class="ask-hint">只留在此页，不会上传。</p>
+        </div>
+
+        <dl class="rules">
+          <div><dt>三枚</dt><dd>背为阳，字为阴</dd></div>
+          <div><dt>六次</dt><dd>自下而上成爻</dd></div>
+          <div><dt>两卦</dt><dd>本卦与之卦</dd></div>
+        </dl>
+      </aside>
+
+      <p class="mobile-intro m-enter">三钱问一事<span>·</span><br />六掷见其象</p>
+
+      <section class="panel m-enter" id="panel" aria-label="卦象">
+        <header class="panel-head">
+          <div class="panel-title">
+            <p class="eyebrow">THE HEXAGRAM</p>
+            <h2>卦象</h2>
+          </div>
+          <div class="panel-count" aria-label="已摇次数">
+            <b id="count">0</b><span>&thinsp;/ 6</span>
+          </div>
+        </header>
+
+        <ol class="hex" id="hexLines" aria-hidden="true"></ol>
+
+        <div class="panel-status">
+          <p class="status-main" id="statusMain">尚未起卦</p>
+          <p class="status-sub" id="statusSub">按下摇卦，第一爻自下而生。</p>
+        </div>
+
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+        <footer class="panel-foot" aria-hidden="true">
+          <span>自下而上 · 初爻为先</span>
+          <span id="panelState">READY</span>
+        </footer>
+      </section>
+
+      <div class="cast-zone m-enter">
+        <div class="coins-readout" id="coinsReadout" aria-label="本次三枚铜钱">
+          <span class="coin-chip is-empty" data-index="0"><i></i><b>—</b><em>待落</em></span>
+          <span class="coin-chip is-empty" data-index="1"><i></i><b>—</b><em>待落</em></span>
+          <span class="coin-chip is-empty" data-index="2"><i></i><b>—</b><em>待落</em></span>
+        </div>
+
+        <div class="cast-copy">
+          <p class="cast-status" id="liveStatus" aria-live="polite">静心，默念所问</p>
+          <p class="cast-detail" id="castDetail">第一掷 · 初爻</p>
+        </div>
+
+        <button class="cast-btn" id="castBtn" type="button" aria-describedby="castHint">
+          <span class="cast-halo" aria-hidden="true"></span>
+          <span class="cast-orbit" aria-hidden="true"></span>
+          <span class="cast-face">
+            <span class="cast-label" id="castLabel">摇卦</span>
+            <span class="cast-en">CAST</span>
+          </span>
+          <span class="cast-progress" id="castProgress" aria-hidden="true"><i></i></span>
+        </button>
+
+        <p class="cast-hint" id="castHint"><kbd>SPACE</kbd><span>空格键也可以摇卦</span></p>
+      </div>
+    </main>
+
+    <footer class="site-foot m-enter">
+      <p class="foot-metal"><span>© MMXXVI 真·铜钱摇卦</span><i></i><span>THREE.JS / GSAP</span><i></i><span>NOTO SERIF SC</span></p>
+      <p class="foot-note">以古法为器，以己心为断。<span>仅供静心参详，不作决策依据。</span></p>
+    </footer>
+
+    <aside class="reading" id="reading" hidden aria-labelledby="primaryName">
+      <div class="reading-inner">
+        <header class="reading-head">
+          <p class="eyebrow"><span>02</span>六爻既成 · THE READING</p>
+          <button class="reading-close" id="closeReading" type="button" aria-label="收起卦象">
+            <span></span><span></span>
+          </button>
+        </header>
+
+        <div class="reading-scroll">
+          <div class="reading-hero">
+            <div class="diagram diagram-primary" id="primaryDiagram" aria-hidden="true"></div>
+            <div class="reading-hero-copy">
+              <p class="reading-label">本卦</p>
+              <h2 id="primaryName">乾为天</h2>
+              <p class="reading-meta" id="primaryMeta">乾上 · 乾下 · 第一卦</p>
+            </div>
+          </div>
+
+          <div class="quote-block">
+            <p class="block-label">卦辞</p>
+            <blockquote id="primaryQuote">元亨利贞。</blockquote>
+          </div>
+
+          <div class="reading-body">
+            <p class="block-label">象外</p>
+            <p class="primary-reading" id="primaryReading"></p>
+            <ul class="keys" id="primaryKeys" aria-label="卦象关键词"></ul>
+          </div>
+
+          <div class="turning-block" id="turningBlock" hidden>
+            <div class="turning-head">
+              <p class="block-label">动爻</p>
+              <p id="changingLines"></p>
+            </div>
+            <div class="turning">
+              <div class="turning-label">
+                <p class="reading-label">之卦</p>
+                <span>THE TURNING HEXAGRAM</span>
+              </div>
+              <div class="turning-copy">
+                <h3 id="secondaryName"></h3>
+                <p id="secondaryMeta"></p>
+              </div>
+              <div class="diagram diagram-secondary" id="secondaryDiagram" aria-hidden="true"></div>
+            </div>
+            <p class="turning-note" id="turningNote"></p>
+          </div>
+
+          <div class="still-block" id="stillBlock" hidden>
+            <p class="block-label">静卦</p>
+            <p>六爻无变。守住本象，不必向外另求一个答案。</p>
+          </div>
+
+          <p class="question-echo" id="questionEcho" hidden></p>
+
+          <div class="reading-actions">
+            <button class="btn-primary" id="againBtn" type="button"><span>再摇一卦</span><i aria-hidden="true">↺</i></button>
+            <button class="btn-quiet" id="copyBtn" type="button">复制卦象</button>
+            <button class="btn-quiet" id="reviewBtn" type="button">回看爻象</button>
+          </div>
+
+          <p class="reading-foot">象为参照，断在人心。<span>COINS FALL. THE HEXAGRAM REMAINS.</span></p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="seal-flash" id="sealFlash" aria-hidden="true">
+      <span>卦</span><span>成</span>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <dialog class="method" id="methodDialog" aria-labelledby="methodTitle">
+    <div class="method-inner">
+      <header class="method-head">
+        <p class="eyebrow"><span>03</span>THE METHOD</p>
+        <h2 id="methodTitle">起卦法</h2>
+        <button class="method-close" id="methodClose" type="button" aria-label="关闭起卦法"><span></span><span></span></button>
+      </header>
+
+      <div class="method-body">
+        <p class="method-lead">三枚铜钱，六次落定。背为阳，字为阴。自下而上，一爻一爻地长出卦来。</p>
+
+        <ol class="method-steps">
+          <li>
+            <span class="step-no">一</span>
+            <div><h3>净心</h3><p>坐定，把所问凝成一句话。一事一卦，不反复追问同一个答案。</p></div>
+          </li>
+          <li>
+            <span class="step-no">二</span>
+            <div><h3>摇钱</h3><p>三枚铜钱同时掷下。每次落定，记下背与字，得一爻。</p></div>
+          </li>
+          <li>
+            <span class="step-no">三</span>
+            <div><h3>成卦</h3><p>共掷六次，依次为初、二、三、四、五、上爻。有动爻时，再看它变出的之卦。</p></div>
+          </li>
+        </ol>
+
+        <div class="method-table-wrap">
+          <table class="method-table">
+            <caption>三钱之数</caption>
+            <thead>
+              <tr><th scope="col">组合</th><th scope="col">爻</th><th scope="col">数</th><th scope="col">动</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>三背</td><td>老阳</td><td>九</td><td class="cinnabar">阳变阴</td></tr>
+              <tr><td>两背一字</td><td>少阴</td><td>八</td><td>静</td></tr>
+              <tr><td>一背两字</td><td>少阳</td><td>七</td><td>静</td></tr>
+              <tr><td>三字</td><td>老阴</td><td>六</td><td class="cinnabar">阴变阳</td></tr>
+            </tbody>
+          </table>
+          <p class="method-probability">三背与三字各为 1/8，一背两字与两背一字各为 3/8。<br />本页以随机数模拟掷钱，一切解释最终都回到你自己。</p>
+        </div>
+      </div>
+
+      <footer class="method-foot">
+        <p>诚心一处，卦自可读。</p>
+        <button class="btn-primary" id="methodEnter" type="button"><span>知法，入卦</span><i aria-hidden="true">→</i></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">这个页面需要 JavaScript 才能摇动铜钱。请启用后再来。</div>
+  </noscript>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

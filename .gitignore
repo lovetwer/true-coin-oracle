@@ -1,0 +1,18 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地截图、调试输出
+.shots/
+*.log
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本地工具与工作区数据，不进仓库
+.opencode/
+.taste-skill/
+.workbuddy-ai/
